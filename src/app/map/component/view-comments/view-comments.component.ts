@@ -1,56 +1,51 @@
-import {AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
-import {SpotComment} from "../../../interface/SpotComment";
-import {MomentModule} from "ngx-moment";
-import {CommentService} from "../../service/comment.service";
-import {AuthService} from "../../../auth/service/auth.service";
-import {Permission} from "../../../interface/Permission";
-import {NgIf} from "@angular/common";
-import {TextAreaAutoResizeService} from "../../../HtmlDynamicServices/text-area-auto-resize.service";
+import { AvatarComponent } from '../../../component/avatar/avatar.component';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { TranslatePipe } from '../../../i18n/translate.pipe';
+import { I18nService } from '../../../i18n/i18n.service';
+import { RouterLink } from '@angular/router';
+import { MomentModule } from 'ngx-moment';
+import moment from 'moment';
+import { SpotComment } from '../../../interface/SpotComment';
+import { CommentService } from '../../service/comment.service';
+import { AuthService } from '../../../auth/service/auth.service';
+import { LightboxService } from '../../../component/lightbox/lightbox.service';
+import { PhotoComponent } from '../photo/photo.component';
 
 @Component({
   selector: 'app-view-comments',
   standalone: true,
-  imports: [
-    MomentModule,
-    NgIf
-  ],
+  imports: [AvatarComponent, MomentModule, RouterLink, PhotoComponent, TranslatePipe],
   templateUrl: './view-comments.component.html',
-  styleUrls: ['./view-comments.component.css','../../../styles/buttonStyles.css']
+  styleUrl: './view-comments.component.css'
 })
-export class ViewCommentsComponent implements OnInit,AfterViewInit{
+export class ViewCommentsComponent implements OnInit {
+  protected i18n = inject(I18nService);
   @Output() deleteEmitter = new EventEmitter<SpotComment>();
-  @Input() comment!:SpotComment;
+  @Input() comment!: SpotComment;
   isUserPermittedToDelete = false;
-
-  @ViewChild('autoResizeTextarea') textarea!: ElementRef;
-
 
   constructor(private commentService: CommentService,
               private authService: AuthService,
-              private autoResize: TextAreaAutoResizeService) {}
+              private lightbox: LightboxService) {}
 
   ngOnInit() {
-    const perms:Permission = {username:this.comment.username}
-    this.authService.isCurrentUserPermitted(perms).subscribe(
-      value => {
-        this.isUserPermittedToDelete = value.valueOf()
-        console.log(value)
-      }
-    )
+    // the backend checks this again; here it only decides whether to show the button
+    this.isUserPermittedToDelete = this.authService.isLoggedIn()
+      && this.comment.username === this.authService.getJWT().user;
   }
 
-  ngAfterViewInit() {
-    this.textAreaAutoResize();
+  openPhoto(index: number) {
+    this.lightbox.open((this.comment.images ?? []).map(i => i.uuid), index);
   }
 
-  deleteComment(){
-    this.commentService.deleteComment(this.comment!.uuid!).subscribe(
+  parseDate(date: string) {
+    return moment(date, 'YYYY-MM-DD HH:mm:ss');
+  }
+
+  deleteComment() {
+    if (!confirm(this.i18n.t('comment.confirmDelete'))) return;
+    this.commentService.deleteComment(this.comment.uuid!).subscribe(
       () => this.deleteEmitter.emit(this.comment)
     );
-  }
-
-  textAreaAutoResize() {
-    const textarea = this.textarea.nativeElement as HTMLTextAreaElement;
-    this.autoResize.TextAreaAutoResize(textarea)
   }
 }

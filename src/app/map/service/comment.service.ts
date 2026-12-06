@@ -22,7 +22,7 @@ export class CommentService {
     return this.http.post<SpotComment>(this.apiUrl + '/create', comment, httpOptionsForJSON);
   }
 
-  deleteComment(commentId: number) {
+  deleteComment(commentId: string) {
     return this.http.delete<string>(this.apiUrl + `/delete/${commentId}`,httpOptionsForRaw)
   }
 }

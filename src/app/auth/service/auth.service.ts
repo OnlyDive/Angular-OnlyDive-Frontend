@@ -82,15 +82,14 @@ export class AuthService {
       },
       error: (e) => {
         console.log(e);
-        this.logOut();
-        window.location.reload();
+        this.logOut().subscribe({ complete: () => window.location.reload(), error: () => window.location.reload() });
       }
     });
 
   }
 
   refreshToken(refreshTokenRequest: RefreshTokenRequest)  {
-    const url = `${this.apiUrl}/refreshToken`;
+    const url = `${this.apiUrl}/refresh/token`;
     return this.http.post<AuthResponse>(url, refreshTokenRequest, httpOptionsForJSON);
   }
 

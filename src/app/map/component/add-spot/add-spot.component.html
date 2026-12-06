@@ -1,34 +1,108 @@
+<form class="panel" (ngSubmit)="onSubmit()" (click)="$event.stopPropagation()">
+  <div class="panel-header">
+    <div>
+      <h2>{{ (editing ? 'form.editTitle' : 'form.newTitle') | t }}</h2>
+      <p>{{ (editing ? 'form.moveHint' : 'form.placeHint') | t }}</p>
+    </div>
+    <button type="button" class="icon-btn" (click)="closed.emit()" [attr.aria-label]="'common.close' | t">
+      <svg viewBox="0 0 24 24"><path d="m6.4 19-1.4-1.4 5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19Z"/></svg>
+    </button>
+  </div>
 
-<form class="map-popUp"
-      (ngSubmit)="onSubmit()"
-      (click)="$event.stopPropagation()">
-  <header>Create a new Spot!</header>
-  <div class="map-control">
-    <label for="name">name</label>
-    <input type="text"
-           name="name"
-           id="name"
-           [(ngModel)]="spotRequest.name"
-           placeholder="Spot's name">
-  </div>
-  <h3>Select Spot on the map</h3>
-  <div class="latlng-wrapper">
-    <div class="map-control">
-      <label for="latitude">latitude</label>
-      <input type="text"
-             name="latitude"
-             id="latitude"
-             [(ngModel)]="spotRequest.latitude"
-              readonly>
+  <div class="panel-body">
+    <div class="location" [class.set]="spotWasSelected && onWater !== false" [class.bad]="onWater === false">
+      <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+      @if (spotWasSelected) {
+        <div>
+          <strong>{{ (onWater === false ? 'form.notOnWater' : 'form.selected') | t }}</strong>
+          <span>{{ spotRequest.latitude.toFixed(5) }}, {{ spotRequest.longitude.toFixed(5) }}</span>
+          @switch (lookupState) {
+            @case ('loading') { <span class="lookup">{{ 'form.checking' | t }}</span> }
+            @case ('done') {
+              <span class="lookup">
+                @if (onWater === false) {
+                  {{ 'form.noWaterHere' | t }}
+                } @else if (onWater === null) {
+                  {{ 'form.unknown' | t }}
+                } @else {
+                  {{ 'form.filledFrom' | t: { sources: lookupSources.join(' + ') } }}
+                }
+              </span>
+            }
+            @case ('failed') { <span class="lookup">{{ 'form.unknown' | t }}</span> }
+          }
+        </div>
+      } @else {
+        <div>
+          <strong>{{ 'form.noLocation' | t }}</strong>
+          <span>{{ 'form.clickWater' | t }}</span>
+        </div>
+      }
     </div>
-    <div class="map-control">
-      <label for="longitude">latitude</label>
-      <input type="text"
-             name="longitude"
-             id="longitude"
-             [(ngModel)]="spotRequest.longitude"
-             readonly>
+
+    <ng-template #autoBadge><span class="auto" [title]="'form.autoTitle' | t">{{ 'form.auto' | t }}</span></ng-template>
+
+    <div class="field">
+      <label for="name">{{ 'form.name' | t }} @if (auto.has('name')) { <ng-container [ngTemplateOutlet]="autoBadge"/> }</label>
+      <input class="input" type="text" name="name" id="name" [(ngModel)]="spotRequest.name"
+             (ngModelChange)="edited('name')" [placeholder]="'form.namePh' | t" maxlength="100">
     </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="siteType">{{ 'form.type' | t }} @if (auto.has('siteType')) { <ng-container [ngTemplateOutlet]="autoBadge"/> }</label>
+        <select class="input" id="siteType" name="siteType" [(ngModel)]="spotRequest.siteType" (ngModelChange)="edited('siteType')">
+          <option value="">–</option>
+          @for (v of siteTypes; track v) { <option [value]="v">{{ 'site.' + v | t }}</option> }
+        </select>
+      </div>
+      <div class="field">
+        <label for="waterType">{{ 'form.water' | t }} @if (auto.has('waterType')) { <ng-container [ngTemplateOutlet]="autoBadge"/> }</label>
+        <select class="input" id="waterType" name="waterType" [(ngModel)]="spotRequest.waterType" (ngModelChange)="edited('waterType')">
+          <option value="">–</option>
+          @for (v of waterTypes; track v) { <option [value]="v">{{ 'water.' + v | t }}</option> }
+        </select>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="maxDepth">{{ 'form.depth' | t }} @if (auto.has('maxDepth')) { <ng-container [ngTemplateOutlet]="autoBadge"/> }</label>
+        <input class="input" type="number" id="maxDepth" name="maxDepth" min="0" max="400" step="0.5"
+               [(ngModel)]="spotRequest.maxDepth" (ngModelChange)="edited('maxDepth')" [placeholder]="'form.depthPh' | t">
+      </div>
+      <div class="field">
+        <label for="entryType">{{ 'form.entry' | t }} @if (auto.has('entryType')) { <ng-container [ngTemplateOutlet]="autoBadge"/> }</label>
+        <select class="input" id="entryType" name="entryType" [(ngModel)]="spotRequest.entryType" (ngModelChange)="edited('entryType')">
+          <option value="">–</option>
+          @for (v of entryTypes; track v) { <option [value]="v">{{ 'entry.' + v | t }}</option> }
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="licence">{{ 'form.licence' | t }}</label>
+      <select class="input" id="licence" name="licence" [(ngModel)]="spotRequest.recommendedLicence">
+        <option value="">{{ 'form.anyLicence' | t }}</option>
+        @for (o of licences; track o[0]) { <option [value]="o[0]">{{ o[1] }}</option> }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="description">{{ 'form.description' | t }} <span class="optional">{{ 'common.optional' | t }}</span></label>
+      <textarea class="input" id="description" name="description" rows="4" maxlength="2000"
+                [(ngModel)]="spotRequest.description" [placeholder]="'form.descriptionPh' | t"></textarea>
+    </div>
+
+    @if (error) {
+      <app-message type="error" [text]="error | t"></app-message>
+    }
   </div>
-  <input type="submit" value="Save Spot" class="btn btn-block"/>
+
+  <div class="panel-footer">
+    <button type="button" class="btn btn-secondary" (click)="closed.emit()">{{ 'common.cancel' | t }}</button>
+    <button type="submit" class="btn" [disabled]="onWater === false || lookupState === 'loading'">
+      {{ (editing ? 'form.saveEdit' : 'form.saveNew') | t }}
+    </button>
+  </div>
 </form>

@@ -1,3 +1,14 @@
-<p [ngStyle]="{ 'background-color': color, 'border-color': color, 'color': textColor }">
-    {{ text }}
-</p>
+<div class="message" [class]="'message ' + type" role="alert">
+  @switch (type) {
+    @case ('error') {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></svg>
+    }
+    @case ('success') {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.5 14.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7Z"/></svg>
+    }
+    @default {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></svg>
+    }
+  }
+  <span>{{ text }}</span>
+</div>

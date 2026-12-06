@@ -1,34 +1,22 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MessageInfo } from './MessageInfo';
+import { MessageInfo, MessageType } from './MessageInfo';
 
 @Component({
   selector: 'app-message',
   standalone: true,
-  imports: [ CommonModule ],
+  imports: [],
   templateUrl: './message.component.html',
   styleUrl: './message.component.css'
 })
 export class MessageComponent {
-  @Input() text!: string;
-  @Input() color!: string;
-  @Input() textColor: string = "black";
+  @Input() text = '';
+  @Input() type: MessageType = 'info';
 
-  getDefaultErrorConfiguration(): MessageInfo {
-    return { 
-      color: "Crimson", 
-      text: "",
-      textColor: "white",
-      enabled: false
-    };
+  static error(text = ''): MessageInfo {
+    return { type: 'error', text, enabled: text !== '' };
   }
 
-  getDefaultMessageConfiguration(): MessageInfo {
-    return { 
-      color: "LightGreen", 
-      text: "",
-      textColor: "black",
-      enabled: false
-    }
+  static success(text = ''): MessageInfo {
+    return { type: 'success', text, enabled: text !== '' };
   }
 }

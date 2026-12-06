@@ -1,6 +1,7 @@
+export type MessageType = 'error' | 'success' | 'info';
+
 export interface MessageInfo {
-    color: string;
-    text: string;
-    textColor: string;
-    enabled: boolean
+  type: MessageType;
+  text: string;
+  enabled: boolean;
 }

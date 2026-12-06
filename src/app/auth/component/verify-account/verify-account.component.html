@@ -1,5 +1,23 @@
-<h2 class="form-header">Verify Account</h2>
-<app-message *ngIf="messageInfo.enabled" color="{{messageInfo.color}}" text="{{messageInfo.text}}" textColor="{{messageInfo.textColor}}"></app-message>
-<form (ngSubmit)="onSubmit()">
-    <input type="submit" value="Verify" class="btn btn-block">
-</form>
+<section class="auth">
+  <div class="auth-visual" style="background-image: url('/images/deep-angler.svg')">
+    <h1>{{ 'verify.visualTitle' | t }}</h1>
+    <p>{{ 'verify.visualText' | t }}</p>
+  </div>
+
+  <div class="auth-form">
+    <div class="auth-card">
+      <h2>{{ 'verify.title' | t }}</h2>
+      <p class="subtitle">{{ 'verify.subtitle' | t }}</p>
+
+      @if (messageInfo.enabled) {
+        <app-message [type]="messageInfo.type" [text]="messageInfo.text"></app-message>
+      }
+
+      <form (ngSubmit)="onSubmit()">
+        <button type="submit" class="btn btn-block" [disabled]="loading">
+          {{ (loading ? 'verify.loading' : 'verify.submit') | t }}
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

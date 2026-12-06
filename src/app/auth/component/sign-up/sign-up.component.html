@@ -1,52 +1,70 @@
-<body>
-<div id="image-wrapper">
-  <header>
-    <h1>Welcome Diver!</h1>
-    <p>Jakis randomomy tekst ktory sie kiedys uzupelni o tym jak to warto sie zarejestrowac i co czeka bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla</p>
-  </header>
-  <div class="grid-wrapper">
-    <img style="grid-area: box1" ngSrc="/rafa.jpg" alt="rafa" height="1024" width="1024"/>
-    <img style="grid-area: box2" ngSrc="/rekin.jpg" alt="rekin" height="1024" width="1024"/>
-    <img style="grid-area: box3" ngSrc="/boat.jpg" alt="boat" height="1024" width="1024"/>
-  </div>
-</div>
-<div id="flex-wrapper">
-  <h2 class="form-header">Sign-Up form</h2>
-  <app-message *ngIf="messageInfo.enabled" color="{{messageInfo.color}}" text="{{messageInfo.text}}" textColor="{{messageInfo.textColor}}"></app-message>
-  <form (ngSubmit)="onSubmit()">
-
-    <div class="form-control">
-      <label for="email">E-mail</label>
-      <input type="text" name="email" [(ngModel)]="signUpRequest.email" id="email" placeholder="e-mail">
-    </div>
-
-    <div class="form-control">
-      <label for="username">Username</label>
-      <input type="text" name="username" [(ngModel)]="signUpRequest.username" id="username" placeholder="username">
-    </div>
-  <div class="name-wrapper">
-    <div class="form-control">
-      <label for="firstName">First name</label>
-      <input type="text" name="firstName" [(ngModel)]="signUpRequest.firstName" id="firstName" placeholder="first name">
-    </div>
-
-    <div class="form-control">
-      <label for="lastName">Last name</label>
-      <input type="text" name="lastName" [(ngModel)]="signUpRequest.lastName" id="lastName" placeholder="last name">
-    </div>
+<section class="auth">
+  <div class="auth-visual" style="background-image: url('/images/deep-kraken.svg')">
+    <h1>{{ 'signup.visualTitle' | t }}</h1>
+    <p>{{ 'signup.visualText' | t }}</p>
+    <ul>
+      <li>{{ 'signup.point1' | t }}</li>
+      <li>{{ 'signup.point2' | t }}</li>
+      <li>{{ 'signup.point3' | t }}</li>
+    </ul>
   </div>
 
-    <div class="form-control">
-      <label for="password">Password</label>
-      <input type="password" name="password" [(ngModel)]="signUpRequest.password" id="password" placeholder="password">
-    </div>
+  <div class="auth-form">
+    <div class="auth-card">
+      <h2>{{ 'signup.title' | t }}</h2>
+      <p class="subtitle">{{ 'signup.subtitle' | t }}</p>
 
-    <div class="form-control">
-      <label for="repeatPassword">Repeat Password</label>
-      <input type="password" name="repeatPassword" [(ngModel)]="repeatPassword" id="repeatPassword" placeholder="repeat password">
-    </div>
+      @if (messageInfo.enabled) {
+        <app-message [type]="messageInfo.type" [text]="messageInfo.text"></app-message>
+      }
 
-    <input type="submit" value="Sign Up" class="btn">
-  </form>
-</div>
-</body>
+      <form (ngSubmit)="onSubmit()">
+        <div class="field-row">
+          <div class="field">
+            <label for="firstName">{{ 'signup.firstName' | t }}</label>
+            <input class="input" type="text" name="firstName" id="firstName" autocomplete="given-name"
+                   [(ngModel)]="signUpRequest.firstName" placeholder="Jacques">
+          </div>
+          <div class="field">
+            <label for="lastName">{{ 'signup.lastName' | t }}</label>
+            <input class="input" type="text" name="lastName" id="lastName" autocomplete="family-name"
+                   [(ngModel)]="signUpRequest.lastName" placeholder="Cousteau">
+          </div>
+        </div>
+        <div class="field">
+          <label for="email">{{ 'signup.email' | t }}</label>
+          <input class="input" type="email" name="email" id="email" autocomplete="email"
+                 [(ngModel)]="signUpRequest.email" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="username">{{ 'auth.username' | t }}</label>
+          <input class="input" type="text" name="username" id="username" autocomplete="username"
+                 [(ngModel)]="signUpRequest.username" placeholder="deep_diver">
+        </div>
+        <div class="field">
+          <label for="password">{{ 'auth.password' | t }}</label>
+          <div class="password-field">
+            <input class="input" [type]="showPassword ? 'text' : 'password'" name="password" id="password" autocomplete="new-password"
+                   [(ngModel)]="signUpRequest.password" placeholder="••••••••">
+          <button type="button" class="eye-btn" (click)="showPassword = !showPassword"
+                  [attr.aria-label]="(showPassword ? 'auth.hidePassword' : 'auth.showPassword') | t"
+                  [title]="(showPassword ? 'auth.hidePassword' : 'auth.showPassword') | t">
+            <svg viewBox="0 0 24 24"><path [attr.d]="showPassword ? eyeOffIcon : eyeIcon"/></svg>
+          </button>
+          </div>
+          <span class="hint">{{ 'signup.passwordHint' | t }}</span>
+        </div>
+        <div class="field">
+          <label for="repeatPassword">{{ 'signup.repeatPassword' | t }}</label>
+          <input class="input" [type]="showPassword ? 'text' : 'password'" name="repeatPassword" id="repeatPassword" autocomplete="new-password"
+                 [(ngModel)]="repeatPassword" placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-block" [disabled]="loading">
+          {{ (loading ? 'signup.loading' : 'signup.submit') | t }}
+        </button>
+      </form>
+
+      <p class="switch">{{ 'signup.haveAccount' | t }} <a routerLink="/logIn">{{ 'signup.logIn' | t }}</a></p>
+    </div>
+  </div>
+</section>

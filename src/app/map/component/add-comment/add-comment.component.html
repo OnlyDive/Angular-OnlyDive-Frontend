@@ -1,30 +1,93 @@
-<form class="map-popUp"
-      (ngSubmit)="onSubmit()"
-      (click)="$event.stopPropagation()">
-  <header>Create a new Comment!</header>
-  <div class="map-control">
-    <label for="name">Comment's name</label>
-    <input type="text"
-           name="name"
-           id="name"
-           [(ngModel)]="spotCommentRequest.name"
-           placeholder="Write comment's name"
-           required>
-  </div>
-  <div class="map-control">
-    <div class="map-control">
-      <label for="description">Comment's description</label>
-      <textarea
-             name="comment"
-             id="description"
-             [(ngModel)]="spotCommentRequest.description"
-             wrap="soft"
-             placeholder="Write comment's description"
-             rows="1"
-             (input)="TextAreaAutoResize($event)"
-             required></textarea>
-    </div>
-  </div>
-  <input type="submit" value="Save comment" class="btn btn-block"/>
-</form>
+<dialog #dialog class="modal" (cancel)="onCancel($event)" (click)="onBackdropClick($event)"
+        aria-labelledby="new-comment-title">
+  <form class="sheet" (ngSubmit)="onSubmit()">
+    <header>
+      <div>
+        <h2 id="new-comment-title">{{ 'comment.title' | t }}</h2>
+        @if (spotName) {
+          <p>{{ spotName }}</p>
+        }
+      </div>
+      <button type="button" class="icon-btn" (click)="close()" [disabled]="saving" [attr.aria-label]="'common.close' | t">
+        <svg viewBox="0 0 24 24"><path d="m6.4 19-1.4-1.4 5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19Z"/></svg>
+      </button>
+    </header>
 
+    <div class="body">
+      <div class="field">
+        <label for="comment-title">{{ 'comment.titleLabel' | t }}</label>
+        <input class="input" type="text" name="name" id="comment-title" maxlength="80"
+               [(ngModel)]="name" [placeholder]="'comment.titlePh' | t">
+      </div>
+      <div class="field">
+        <label for="comment-text">{{ 'comment.text' | t }}</label>
+        <textarea class="input" name="description" id="comment-text" rows="5"
+                  [(ngModel)]="description"
+                  [placeholder]="'comment.textPh' | t"></textarea>
+      </div>
+
+      <fieldset class="temps">
+        <legend>{{ 'comment.temps' | t }} <span class="optional">{{ 'comment.optional' | t }}</span></legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="temp-surface">{{ 'comment.tempSurface' | t }}</label>
+            <div class="unit-input">
+              <input class="input" type="number" step="0.5" min="-2" max="40" name="surfaceTemperature" id="temp-surface"
+                     [(ngModel)]="surfaceTemperature">
+              <span>°C</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="temp-depth">{{ 'comment.tempAtDepth' | t }}</label>
+            <div class="unit-input">
+              <input class="input" type="number" step="0.5" min="-2" max="40" name="depthTemperature" id="temp-depth"
+                     [(ngModel)]="depthTemperature">
+              <span>°C</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="temp-depth-m">{{ 'comment.tempDepth' | t }}</label>
+            <div class="unit-input">
+              <input class="input" type="number" step="1" min="0" max="350" name="temperatureDepth" id="temp-depth-m"
+                     [(ngModel)]="temperatureDepth">
+              <span>m</span>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label>{{ 'comment.photos' | t }} <span class="optional">{{ 'comment.photosHint' | t: { n: maxPhotos } }}</span></label>
+        <div class="photos">
+          @for (photo of photos; track photo.preview; let i = $index) {
+            <div class="thumb">
+              <img [src]="photo.preview" [alt]="'comment.selectedPhoto' | t">
+              <button type="button" class="remove" (click)="removePhoto(i)" [disabled]="saving" [attr.aria-label]="'comment.removePhoto' | t">
+                <svg viewBox="0 0 24 24"><path d="m6.4 19-1.4-1.4 5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19Z"/></svg>
+              </button>
+            </div>
+          }
+          @if (photos.length < maxPhotos) {
+            <label class="add-photo" [class.disabled]="saving">
+              <input #fileInput type="file" accept="image/*" multiple hidden [disabled]="saving"
+                     (change)="onFilesPicked(fileInput)">
+              <svg viewBox="0 0 24 24"><path d="M12 17.5q1.9 0 3.2-1.3t1.3-3.2q0-1.9-1.3-3.2T12 8.5q-1.9 0-3.2 1.3T7.5 13q0 1.9 1.3 3.2t3.2 1.3ZM4 21q-.8 0-1.4-.6T2 19V7q0-.8.6-1.4T4 5h3.2L9 3h6l1.8 2H20q.8 0 1.4.6T22 7v12q0 .8-.6 1.4T20 21H4Z"/></svg>
+              <span>{{ 'comment.add' | t }}</span>
+            </label>
+          }
+        </div>
+      </div>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+    </div>
+
+    <footer>
+      <button type="button" class="btn btn-ghost" (click)="close()" [disabled]="saving">{{ 'common.cancel' | t }}</button>
+      <button type="submit" class="btn" [disabled]="saving">
+        {{ (saving ? (photos.length ? 'comment.uploading' : 'comment.posting') : 'comment.post') | t }}
+      </button>
+    </footer>
+  </form>
+</dialog>

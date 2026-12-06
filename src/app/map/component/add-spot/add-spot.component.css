@@ -1,0 +1,40 @@
+.location {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px;
+  border: 1px dashed #cbd5e1;
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+.location svg { flex: none; width: 24px; height: 24px; fill: #94a3b8; }
+.location div { display: flex; flex-direction: column; font-size: 13px; color: var(--text-muted); }
+.location strong { color: var(--text); font-size: 14px; }
+.location.set { border-style: solid; border-color: #99f6e4; background: var(--primary-soft); }
+.location.set svg { fill: var(--primary); }
+.location.bad { border-style: solid; border-color: #fecaca; background: var(--danger-soft); }
+.location.bad svg, .location.bad .lookup { fill: var(--danger); color: var(--danger); }
+.lookup { margin-top: 4px; color: var(--primary); font-weight: 500; }
+
+.auto {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.optional { margin-left: 4px; font-weight: 500; color: var(--text-muted); }
+app-message { display: block; margin-top: 16px; }
+
+/* the form needs more room than the spot panel: two columns with long Polish labels */
+.panel { width: min(480px, calc(100% - 32px)); }
+.field-row { align-items: end; }
+.field-row + .field-row, .field-row + .field { margin-top: 16px; }
+.field label { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; white-space: nowrap; }
+.auto { margin-left: 0; }
+@media (max-width: 600px) { .panel { width: auto; } }

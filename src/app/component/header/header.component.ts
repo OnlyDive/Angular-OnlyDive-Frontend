@@ -1,54 +1,39 @@
-import {Component, ElementRef, HostListener, ViewChild} from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { TranslatePipe } from '../../i18n/translate.pipe';
+import { I18nService } from '../../i18n/i18n.service';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../auth/service/auth.service';
-import { NavigationStart, Router, RouterLink } from '@angular/router';
+import { UsersService } from '../../people/service/users.service';
+import { AvatarComponent } from '../avatar/avatar.component';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [ CommonModule, RouterLink],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, AvatarComponent],
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.css','../../styles/buttonStyles.css']
+  styleUrl: './header.component.css'
 })
 export class HeaderComponent {
-  @ViewChild('sidebarCheckbox') sidebarCheckbox!: ElementRef;
-  isLoggedIn: boolean;
+  protected i18n = inject(I18nService);
+  isLoggedIn = false;
+  username = '';
+  menuOpen = false;
 
-  constructor(private authService: AuthService, private router: Router) {
-    this.isLoggedIn = authService.isLoggedIn();
+  constructor(private authService: AuthService, private router: Router, protected usersService: UsersService) {
+    this.refreshUser();
     this.router.events.subscribe(event => {
-      if (event instanceof NavigationStart) {
-        console.log("Navigation start caught, checking if logged in");
-        this.isLoggedIn = authService.isLoggedIn();
-      }
-    })
+      if (event instanceof NavigationEnd)
+        this.refreshUser();
+    });
   }
 
-  @HostListener('window:resize', ['$event'])
-  onResize(event: Event) {
-    const target = event.target as Window;
-    if (target.innerWidth > 600 && this.sidebarCheckbox)
-      this.sidebarCheckbox.nativeElement.checked = false;
-
+  private refreshUser() {
+    this.isLoggedIn = this.authService.isLoggedIn();
+    this.username = this.isLoggedIn ? this.authService.getJWT().user : '';
+    this.usersService.loadMyAvatar(this.username);
   }
 
-  showProfile() {
-    this.sidebarCheckbox.nativeElement.checked = false;
-    this.router.navigate([`/profile/${this.authService.getUsername()}`]);
-  }
-
-  logOut() {
-    this.sidebarCheckbox.nativeElement.checked = false;
-    this.router.navigate(['/logOut']);
-  }
-
-  logIn() {
-    this.sidebarCheckbox.nativeElement.checked = false;
-    this.router.navigate(['/logIn']);
-  }
-
-  signUp() {
-    this.sidebarCheckbox.nativeElement.checked = false;
-    this.router.navigate(['/signUp']);
+  closeMenu() {
+    this.menuOpen = false;
   }
 }

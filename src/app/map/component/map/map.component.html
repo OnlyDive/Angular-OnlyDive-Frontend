@@ -1,27 +1,39 @@
-<div id="map-container">
-  <div id="map"></div>
-  <div>
-    <div *ngIf="menuSpotMode===MapSpotEnum.DEFAULT">
-      <button class="btn btn-map"
-              [style.bottom.%]="2"
-              [style.right.%]="2"
-              (click)="toggleMenuMode(MapSpotEnum.CREATE)">+</button>
-    </div>
-    <div *ngIf="menuSpotMode===MapSpotEnum.CREATE">
-      <app-add-spot (onAddSpot)="createSpot($event)"></app-add-spot>
-    </div>
+<div class="map-page">
+  <div #mapElement class="map"></div>
 
-    <button *ngIf="menuSpotMode!==MapSpotEnum.DEFAULT"
-            class="btn btn-map"
-            [style.bottom.%]="2"
-            [style.left.%]="2"
-            (click)="toggleMenuMode(MapSpotEnum.DEFAULT)"><</button>
-
-    <div *ngIf="menuSpotMode===MapSpotEnum.VIEW">
-      <app-view-spot
-        [onSelectedSpot]="selectedSpot"
-        (ondeleteSpotEmitter)="removeSpot($event)"></app-view-spot>
-    </div>
-
+  <div class="map-overlay top-left">
+    @if (isLoggedIn) {
+      <span class="chip">
+        <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+        {{ 'map.spots' | t: { n: spotCount } }}
+      </span>
+    } @else {
+      <div class="chip chip-cta">
+        <span>{{ 'map.guestCta' | t }}</span>
+        <a class="btn btn-sm" routerLink="/logIn">{{ 'nav.logIn' | t }}</a>
+      </div>
+    }
   </div>
+
+  @if (menuSpotMode === MapSpotEnum.DEFAULT) {
+    <button class="btn fab" (click)="toggleMenuMode(MapSpotEnum.CREATE)">
+      <svg viewBox="0 0 24 24"><path d="M11 19v-6H5v-2h6V5h2v6h6v2h-6v6h-2Z"/></svg>
+      {{ 'map.addSpot' | t }}
+    </button>
+  }
+
+  @if (menuSpotMode === MapSpotEnum.CREATE) {
+    <app-add-spot (onAddSpot)="createSpot($event)" (closed)="toggleMenuMode(MapSpotEnum.DEFAULT)"></app-add-spot>
+  }
+
+  @if (menuSpotMode === MapSpotEnum.EDIT && selectedSpot) {
+    <app-add-spot [spot]="selectedSpot" (onAddSpot)="updateSpot($event)" (closed)="cancelEdit()"></app-add-spot>
+  }
+
+  @if (menuSpotMode === MapSpotEnum.VIEW && selectedSpot) {
+    <app-view-spot [onSelectedSpot]="selectedSpot"
+                   (ondeleteSpotEmitter)="removeSpot($event)"
+                   (edit)="toggleMenuMode(MapSpotEnum.EDIT)"
+                   (closed)="toggleMenuMode(MapSpotEnum.DEFAULT)"></app-view-spot>
+  }
 </div>

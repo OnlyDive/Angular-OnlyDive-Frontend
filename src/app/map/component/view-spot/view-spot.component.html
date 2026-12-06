@@ -1,46 +1,159 @@
-<div *ngIf="!isAddComment" class="map-popUp">
-
-  <header>
-    <h1>{{ spot.name }}</h1>
-    <h3>{{ "#" + spot.uuid }}</h3>
-  </header>
- <!-- tutaj beda zdjecia
-      tutaj bedzie przyblizona lokalizacja-->
-  <h2>{{location}}</h2>
-  <button
-    class="btn"
-    (click)="openInGoogleMaps()">
-    navigate
-  </button>
-
-  <div id="creation">
-    <h3>{{ "Creator: " + spot.creatorUsername }}</h3>
-    <h3>{{ spot.creationDate | amTimeAgo }}</h3>
+<aside class="panel" (click)="$event.stopPropagation()">
+  <div class="panel-header">
+    <div class="title">
+      <span class="badge">{{ (spot.siteType ? 'site.' + spot.siteType : 'spot.badge') | t }}</span>
+      <h2>{{ spot.name }}</h2>
+      <p>
+        {{ 'spot.addedBy' | t }} <a [routerLink]="['/profile', spot.creatorUsername]">{{ spot.creatorUsername }}</a>
+        @if (spot.creationDate) { · {{ parseDate(spot.creationDate) | amTimeAgo }} }
+      </p>
+    </div>
+    <div class="head-actions">
+      @if (isUserPermittedToDelete) {
+        <button type="button" class="icon-btn" (click)="edit.emit()" [attr.aria-label]="'spot.edit' | t" [title]="'spot.edit' | t">
+          <svg viewBox="0 0 24 24"><path d="M5 19h1.4l8.6-8.6-1.4-1.4L5 17.6V19Zm-2 2v-4.2L16.2 3.6q.3-.3.7-.5.4-.1.8-.1t.8.1q.4.2.7.5l1.4 1.4q.3.3.4.7.2.4.2.8t-.2.8q-.1.4-.4.7L7.2 21H3Z"/></svg>
+        </button>
+      }
+      <button type="button" class="icon-btn" (click)="closed.emit()" [attr.aria-label]="'common.close' | t">
+        <svg viewBox="0 0 24 24"><path d="m6.4 19-1.4-1.4 5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19Z"/></svg>
+      </button>
+    </div>
   </div>
 
-  <h1>Comments:     {{ spot.commentCount }}</h1>
+  <div class="panel-body">
+    <!-- the newest photo from the comments, as a picture of the place -->
+    @if (photos.length) {
+      <button type="button" class="hero" (click)="openPhoto(0)" [attr.aria-label]="'spot.openPhoto' | t">
+        <app-photo [uuid]="photos[0]"></app-photo>
+        @if (photos.length > 1) {
+          <span class="hero-count">
+            <svg viewBox="0 0 24 24"><path d="M9 14h10l-3.4-4.5-2.6 3.5-1.6-2.1L9 14Zm-1 4q-.8 0-1.4-.6T6 16V4q0-.8.6-1.4T8 2h12q.8 0 1.4.6T22 4v12q0 .8-.6 1.4T20 18H8Zm-4 4q-.8 0-1.4-.6T2 20V6h2v14h14v2H4Z"/></svg>
+            {{ photos.length }}
+          </span>
+        }
+      </button>
+    }
+    <p class="region">
+      <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+      {{ spot.region || (spot.latitude.toFixed(4) + ', ' + spot.longitude.toFixed(4)) }}
+    </p>
 
-  <app-view-comments
-    *ngFor="let comment of spotComments"
-    [comment]="comment"
-    (deleteEmitter)="onDeletedComment($event)">
-  </app-view-comments>
-  <button
-    class="btn"
-    *ngIf="isMoreCommentToLoad &&spot.commentCount!==0"
-    (click)="loadComments()">Load more
-  </button>
-  <button
-    class="btn"
+    <div class="facts">
+      <div>
+        <span class="label">{{ 'spot.maxDepth' | t }}</span>
+        <span class="value">{{ spot.maxDepth != null ? spot.maxDepth + ' m' : '–' }}</span>
+      </div>
+      <div>
+        <span class="label">{{ 'spot.water' | t }}</span>
+        <span class="value">{{ spot.waterType ? ('water.' + spot.waterType | t) : '–' }}</span>
+      </div>
+      <div>
+        <span class="label">{{ 'spot.entry' | t }}</span>
+        <span class="value">{{ spot.entryType ? ('entry.' + spot.entryType | t) : '–' }}</span>
+      </div>
+      <div>
+        <span class="label">{{ 'spot.licence' | t }}</span>
+        <span class="value">{{ spot.recommendedLicence ? licences[spot.recommendedLicence] : ('spot.anyLicence' | t) }}</span>
+      </div>
+    </div>
 
-    (click)="toggleCommentAdd()">Add comment
-  </button>
-  <button
-    class="btn btn-delete"
-    *ngIf="isUserPermittedToDelete"
-    (click)="deleteSpot()">delete spot
-  </button>
-</div>
+    <!-- with a diver report and nothing measured, the report alone says enough -->
+    @if (loadingTemperature || temperature?.temperature != null || !reports().length) {
+    <div class="temp" [class.empty]="!temperature?.temperature && temperature?.temperature !== 0">
+      <svg viewBox="0 0 24 24"><path d="M12 22q-2.1 0-3.5-1.5T7 17q0-1.2.5-2.2T9 13V5q0-1.3.9-2.1T12 2q1.3 0 2.1.9T15 5v8q1 .8 1.5 1.8T17 17q0 2-1.5 3.5T12 22Zm-1-11h2V5q0-.4-.3-.7T12 4q-.4 0-.7.3T11 5v6Z"/></svg>
+      @if (loadingTemperature) {
+        <span>{{ 'spot.checkingTemp' | t }}</span>
+      } @else if (temperature?.temperature != null) {
+        @if (temperature!.estimated) {
+          <div [title]="('spot.estimateHint' | t) + (temperature!.note ? ' ' + backend(temperature!.note!) : '')">
+            <strong>≈ {{ degrees(temperature!.temperature!, 0) }} °C</strong>
+            <span>{{ 'spot.estimate' | t }}</span>
+          </div>
+        } @else {
+        <div>
+          <strong>{{ degrees(temperature!.temperature!, 1) }} °C</strong>
+          <span>
+            {{ temperature!.source }}@if (temperature!.place) { · {{ temperature!.place === 'sea surface' ? ('spot.seaSurface' | t) : temperature!.place }} }@if (temperature!.distanceKm != null) { · {{ 'spot.kmAway' | t: { km: temperature!.distanceKm! } }} }@if (temperature!.measuredAt) { · {{ measuredAt(temperature!.measuredAt!) }} }
+          </span>
+        </div>
+        }
+      } @else {
+        <span>{{ temperature?.note ? backend(temperature!.note!) : ('spot.noTemp' | t) }}</span>
+      }
+    </div>
+    }
+    @for (r of reports(); track r.depth) {
+      <div class="temp reported" [class.only]="temperature?.temperature == null">
+        <svg viewBox="0 0 24 24"><path d="M12 12q-1.65 0-2.825-1.175T8 8q0-1.65 1.175-2.825T12 4q1.65 0 2.825 1.175T16 8q0 1.65-1.175 2.825T12 12Zm-8 8v-2.8q0-.85.438-1.563T5.6 14.55q1.55-.775 3.15-1.163T12 13q1.65 0 3.25.388t3.15 1.162q.725.375 1.163 1.088T20 17.2V20H4Z"/></svg>
+        <div>
+          <strong>
+            @if (r.depth == null) { {{ 'comment.atSurface' | t: { t: r.temperature } }} }
+            @else { {{ 'comment.atDepth' | t: { t: r.temperature, m: r.depth } }} }
+          </strong>
+          <span>{{ 'spot.reportedBy' | t: { user: r.username } }} · {{ reportedAt(r.reportedAt) | amTimeAgo }}</span>
+        </div>
+      </div>
+    }
 
-<app-add-comment *ngIf="isAddComment" (onAddSpotComment)="addComment($event)"></app-add-comment>
+    @if (spot.description) {
+      <p class="description">{{ spot.description }}</p>
+    }
 
+    <div class="actions">
+      <button class="btn btn-secondary btn-sm" (click)="openInGoogleMaps()">
+        <svg viewBox="0 0 24 24"><path d="m12 2 9 19-9-4-9 4 9-19Z"/></svg>
+        {{ 'spot.navigate' | t }}
+      </button>
+      @if (isUserPermittedToDelete) {
+        @if (confirmDelete) {
+          <button class="btn btn-danger btn-sm" (click)="deleteSpot()">{{ 'spot.confirmDelete' | t }}</button>
+          <button class="btn btn-ghost btn-sm" (click)="confirmDelete = false">{{ 'spot.keep' | t }}</button>
+        } @else {
+          <button class="btn btn-danger btn-sm" (click)="confirmDelete = true">{{ 'spot.delete' | t }}</button>
+        }
+      }
+    </div>
+
+    @if (photos.length) {
+      <section class="gallery">
+        <h3>{{ 'spot.photos' | t }} <span>{{ photos.length }}</span></h3>
+        <div class="strip">
+          @for (photo of photos; track photo; let i = $index) {
+            <button type="button" (click)="openPhoto(i)" [attr.aria-label]="'spot.openPhoto' | t">
+              <app-photo [uuid]="photo"></app-photo>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="comments">
+      <div class="comments-head">
+        <h3>{{ 'spot.comments' | t }}</h3>
+        @if (!isAddComment) {
+          <button class="btn btn-sm" (click)="toggleCommentAdd()">{{ 'spot.addComment' | t }}</button>
+        }
+      </div>
+
+      @if (isAddComment) {
+        <app-add-comment [spotUuid]="spot.uuid!" [spotName]="spot.name" (created)="onCommentCreated($event)" (cancelled)="toggleCommentAdd()"></app-add-comment>
+      }
+
+      @for (comment of spotComments; track comment.uuid) {
+        <app-view-comments [comment]="comment" (deleteEmitter)="onDeletedComment($event)"></app-view-comments>
+      } @empty {
+        @if (!loadingComments && !isAddComment) {
+          <div class="empty-state">{{ 'spot.noComments' | t }}</div>
+        }
+      }
+
+      @if (loadingComments) {
+        <div class="loading"><div class="spinner"></div></div>
+      }
+
+      @if (isMoreCommentToLoad && !loadingComments && spotComments.length > 0) {
+        <button class="btn btn-ghost btn-block" (click)="loadComments()">{{ 'spot.moreComments' | t }}</button>
+      }
+    </section>
+  </div>
+</aside>

@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from './component/header/header.component';
-import { GoogleMapsModule } from "@angular/google-maps";
+import { LightboxComponent } from './component/lightbox/lightbox.component';
 
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent,GoogleMapsModule],
+  imports: [RouterOutlet, HeaderComponent, LightboxComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

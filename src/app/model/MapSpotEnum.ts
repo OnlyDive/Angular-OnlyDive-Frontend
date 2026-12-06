@@ -1,5 +1,6 @@
 export enum MapSpotEnum{
   CREATE,
   DEFAULT,
-  VIEW
+  VIEW,
+  EDIT
 }
